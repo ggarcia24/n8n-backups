@@ -1,7 +1,7 @@
 {
   "active": true,
   "activeVersion": {
-    "versionId": "36affce8-eae1-4dfb-afe9-dd966f8dc865",
+    "versionId": "5a9456ca-69e3-4c3f-bb26-28e3c4677bb8",
     "workflowId": "ofcf7ivq4oNwL9Bi",
     "nodes": [
       {
@@ -198,7 +198,7 @@
           "sendBody": true,
           "contentType": "raw",
           "rawContentType": "text/html",
-          "body": "=You need to review these:\n\n{{ $json.data.map(item => {\n        return \"https://ticket-review.gonzalogarcia.me\" + item.review_path + \"\\n\"\n}) }}",
+          "body": "=You need to review these:\n\n{{ $json.data.map(item => {\n        return \"https://ticket-review.ggarcia24.work\" + item.review_path + \"\\n\"\n}) }}",
           "options": {
             "batching": {
               "batch": {}
@@ -458,13 +458,13 @@
     },
     "nodeGroups": [],
     "authors": "Gonzalo Garcia",
-    "name": "Version 36affce8",
+    "name": "Version 5a9456ca",
     "description": "",
-    "autosaved": false,
-    "createdAt": "2026-11-16T10:43:51.205Z",
-    "updatedAt": "2026-11-16T10:43:52.000Z"
+    "autosaved": true,
+    "createdAt": "2026-11-28T22:25:36.937Z",
+    "updatedAt": "2026-11-28T22:39:08.000Z"
   },
-  "activeVersionId": "36affce8-eae1-4dfb-afe9-dd966f8dc865",
+  "activeVersionId": "5a9456ca-69e3-4c3f-bb26-28e3c4677bb8",
   "connections": {
     "Gmail Trigger": {
       "main": [
@@ -818,7 +818,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "text/html",
-        "body": "=You need to review these:\n\n{{ $json.data.map(item => {\n        return \"https://ticket-review.gonzalogarcia.me\" + item.review_path + \"\\n\"\n}) }}",
+        "body": "=You need to review these:\n\n{{ $json.data.map(item => {\n        return \"https://ticket-review.ggarcia24.work\" + item.review_path + \"\\n\"\n}) }}",
         "options": {
           "batching": {
             "batch": {}
@@ -1069,18 +1069,18 @@
   "staticData": {
     "node:Gmail Trigger": {
       "Gmail Trigger": {
-        "lastTimeChecked": 1795846909,
+        "lastTimeChecked": 1795936813,
         "pendingMessageIds": [],
         "noProgressTicks": 0,
         "failedFetches": [],
         "possibleDuplicates": [
-          "1a220d12eb42e0d3"
+          "1a2262d0b713c3ad"
         ]
       }
     }
   },
   "tags": [],
   "triggerCount": 2,
-  "updatedAt": "2026-11-16T10:43:51.204Z",
-  "versionId": "36affce8-eae1-4dfb-afe9-dd966f8dc865"
+  "updatedAt": "2026-11-28T22:25:36.936Z",
+  "versionId": "5a9456ca-69e3-4c3f-bb26-28e3c4677bb8"
 }
