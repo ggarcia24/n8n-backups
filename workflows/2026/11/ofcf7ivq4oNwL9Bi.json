@@ -1,7 +1,7 @@
 {
   "active": true,
   "activeVersion": {
-    "versionId": "5a9456ca-69e3-4c3f-bb26-28e3c4677bb8",
+    "versionId": "084ad8d6-c069-4d4a-81c0-22c8e9d35554",
     "workflowId": "ofcf7ivq4oNwL9Bi",
     "nodes": [
       {
@@ -23,10 +23,10 @@
         "type": "n8n-nodes-base.gmailTrigger",
         "typeVersion": 1.4,
         "position": [
-          0,
-          512
+          4688,
+          1296
         ],
-        "id": "8a7271c1-83f2-49c4-adf6-d22344537cb1",
+        "id": "b884b9fe-fa1a-4603-bdaf-a06b136b390c",
         "name": "Gmail Trigger",
         "credentials": {
           "gmailOAuth2": {
@@ -64,10 +64,10 @@
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.4,
         "position": [
-          240,
-          512
+          4928,
+          1296
         ],
-        "id": "0ac818d7-dcbb-4f77-b2e2-f52374641452",
+        "id": "01373fd5-28dd-4b2d-82ab-be2931c1b820",
         "name": "If",
         "alwaysOutputData": false
       },
@@ -76,10 +76,10 @@
         "type": "n8n-nodes-base.manualTrigger",
         "typeVersion": 1,
         "position": [
-          0,
-          736
+          4688,
+          1520
         ],
-        "id": "77a30886-e589-4bfd-898b-5232d6d6cbbb",
+        "id": "b397ae10-c3ed-4fbd-82a1-92eb585b91ce",
         "name": "When clicking ‘Execute workflow’"
       },
       {
@@ -94,12 +94,12 @@
         "type": "n8n-nodes-base.gmail",
         "typeVersion": 2.2,
         "position": [
-          512,
-          496
+          5200,
+          1280
         ],
-        "id": "b3e6e754-545a-42fc-b501-d02e90496a0e",
+        "id": "fe0f393a-dd43-49b6-9916-49fafc898380",
         "name": "Get a message",
-        "webhookId": "1b46bb82-6541-4e6d-aeb4-ab72d4c71976",
+        "webhookId": "c921d97c-8825-4b44-9cc3-a891ed6346e6",
         "credentials": {
           "gmailOAuth2": {
             "id": "kgdmXnWubdvjCrbs",
@@ -119,23 +119,23 @@
         "type": "n8n-nodes-base.extractFromFile",
         "typeVersion": 1.2,
         "position": [
-          976,
-          496
+          5664,
+          1280
         ],
-        "id": "e8250ae7-9e91-497f-bc95-ec15701ad863",
+        "id": "d43a63f5-606b-4357-844b-75c2e9e8ed26",
         "name": "Extract from File"
       },
       {
         "parameters": {
-          "jsCode": "const itemPattern = /^(?:(?<quantity>\\d+)[ \\t]*\\u20ac[ \\t]*x[ \\t]*(?<unit_price>\\d+,\\d{2})[ \\t]*)?(?<name>.+?)[ \\t]+(?<total>-?\\d+,\\d{2})[ \\t]*\\*?[ \\t]*(?<code>AW|A|B)$/;\nconst weightPattern = /^kg[ \\t]+x[ \\t]*(?<quantity>\\d+,\\d+)[ \\t]+(?<unit_price>\\d+,\\d{2})(?:[ \\t]*\\u20ac[ \\t]*\\/[ \\t]*kg)?$/i;\nconst discountPattern = /^App[ \\t]+Preis[ \\t]*\\/[ \\t]*Rabatt[ \\t]+(?<total>-?\\d+,\\d{2})(?:[ \\t]*\\*?[ \\t]*(?<code>AW|A|B))?$/i;\nconst unitPattern = /^\\u20ac[ \\t]*\\/[ \\t]*kg$/i;\n\nfunction toMinor(value) {\n  const [whole, fraction] = value.replace(/^-/, '').split(',');\n  const amount = Number(whole) * 100 + Number(fraction);\n  if (!Number.isSafeInteger(amount)) {\n    throw new Error(`Money amount exceeds the supported range: ${value}`);\n  }\n  return value.startsWith('-') ? -amount : amount;\n}\n\nreturn $input.all().map((input, inputIndex) => {\n  const products = [];\n  const adjustments = [];\n  const parseIssues = [];\n  let rawText = '';\n  let pendingWeight = null;\n  let previousProduct = null;\n\n  function issue(code, lineNumber, rawLine, reason) {\n    parseIssues.push({ code, line_number: lineNumber, raw_line: rawLine, reason });\n  }\n\n  function discardPendingWeight(reason) {\n    if (pendingWeight) {\n      issue('unattached_weight', pendingWeight.line_number, pendingWeight.raw_line, reason);\n      pendingWeight = null;\n    }\n  }\n\n  function result() {\n    return {\n      json: {\n        ...input.json,\n        retailer_key: 'edeka',\n        receipt_input_index: inputIndex,\n        rawText,\n        products,\n        adjustments,\n        parse_issues: parseIssues,\n        review_required: parseIssues.length > 0,\n      },\n      pairedItem: { item: inputIndex },\n    };\n  }\n\n  const text = input.json?.text;\n  if (typeof text !== 'string' || !text.trim()) {\n    issue('missing_text', 0, '', 'Expected a non-empty $json.text from Extract from File.');\n    return result();\n  }\n\n  const normalizedText = text.replace(/\\r\\n?/g, '\\n').replace(/[\\u00a0\\u202f]/g, ' ');\n  const start = /\\bEUR\\b/.exec(normalizedText);\n  const end = /\\bPosten[ \\t]*:/i.exec(normalizedText);\n  if (!start || !end || end.index <= start.index) {\n    issue('receipt_boundaries', 0, '', 'Could not locate the item section between EUR and Posten:.');\n    return result();\n  }\n\n  rawText = normalizedText.slice(start.index + start[0].length, end.index).trim();\n  if (!rawText) {\n    issue('empty_item_section', 0, '', 'The receipt item section is empty.');\n    return result();\n  }\n\n  for (const [index, rawLine] of rawText.split('\\n').entries()) {\n    const lineNumber = index + 1;\n    const line = rawLine.trim();\n    if (!line) continue;\n\n    if (/^-{3,}$/.test(line)) {\n      discardPendingWeight('A separator was encountered before a product.');\n      previousProduct = null;\n      continue;\n    }\n\n    if (unitPattern.test(line)) {\n      if (!previousProduct || previousProduct.receipt_unit !== 'kg' || pendingWeight) {\n        issue('unattached_unit', lineNumber, line, 'The EUR/kg label has no preceding weighted product.');\n      }\n      continue;\n    }\n\n    const weight = line.match(weightPattern);\n    if (weight) {\n      discardPendingWeight('Another weight line was encountered before a product.');\n      const quantity = Number(weight.groups.quantity.replace(',', '.'));\n      if (!Number.isFinite(quantity) || quantity <= 0) {\n        issue('invalid_quantity', lineNumber, line, 'Weight must be a positive finite number.');\n      }\n      pendingWeight = {\n        quantity,\n        unit_price_minor: toMinor(weight.groups.unit_price),\n        line_number: lineNumber,\n        raw_line: line,\n      };\n      previousProduct = null;\n      continue;\n    }\n\n    const discount = line.match(discountPattern);\n    if (discount) {\n      discardPendingWeight('A discount was encountered before a product.');\n      const amount = toMinor(discount.groups.total);\n      adjustments.push({\n        line_number: lineNumber,\n        raw_description: line,\n        line_kind: 'discount',\n        line_total_minor: amount,\n        receipt_code: discount.groups.code ?? null,\n        applies_to_line_number: previousProduct?.line_number ?? null,\n      });\n      if (!previousProduct || amount >= 0) {\n        issue('unresolved_discount', lineNumber, line, 'Expected a negative discount immediately after a product.');\n      } else {\n        previousProduct.discount_total_minor += amount;\n        previousProduct.net_line_total_minor += amount;\n        if (previousProduct.net_line_total_minor < 0) {\n          issue('negative_net_total', lineNumber, line, 'Discounts exceed the preceding product total.');\n        }\n      }\n      continue;\n    }\n\n    const match = line.match(itemPattern);\n    if (!match) {\n      discardPendingWeight('An unrecognized line was encountered before a product.');\n      issue('unrecognized_line', lineNumber, line, 'This line needs a parsing rule or manual review.');\n      previousProduct = null;\n      continue;\n    }\n\n    const { name, quantity, unit_price: unitPrice, total, code } = match.groups;\n    const isDeposit = /^(?:Pfand\\b|Leerg)/i.test(name);\n    if (pendingWeight && (quantity !== undefined || isDeposit)) {\n      issue('conflicting_quantity', lineNumber, line, 'A weight cannot be combined with a counted item or deposit.');\n    }\n\n    const receiptQuantity = pendingWeight?.quantity ?? Number(quantity ?? 1);\n    const receiptUnit = pendingWeight ? 'kg' : 'item';\n    const lineTotal = toMinor(total);\n    const unitPriceMinor = pendingWeight?.unit_price_minor\n      ?? (unitPrice === undefined ? lineTotal : toMinor(unitPrice));\n\n    if (!Number.isSafeInteger(receiptQuantity) && !pendingWeight) {\n      issue('invalid_quantity', lineNumber, line, 'Item count exceeds the supported integer range.');\n    }\n    if (!Number.isFinite(receiptQuantity) || receiptQuantity <= 0) {\n      issue('invalid_quantity', lineNumber, line, 'Quantity must be a positive finite number.');\n    }\n    const calculatedTotal = Math.round(receiptQuantity * unitPriceMinor);\n    if (!Number.isSafeInteger(calculatedTotal) || Math.abs(calculatedTotal - lineTotal) > 1) {\n      issue('price_mismatch', lineNumber, line, 'Quantity multiplied by unit price differs from the printed total by more than one cent.');\n    }\n\n    const row = {\n      retailer_key: 'edeka',\n      receipt_input_index: inputIndex,\n      ...(input.json.source_key === undefined ? {} : { source_key: input.json.source_key }),\n      line_number: lineNumber,\n      raw_description: line,\n      product_name: name.trim(),\n      normalized_description: name.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLowerCase(),\n      line_kind: isDeposit ? 'deposit' : 'product',\n      receipt_quantity: receiptQuantity,\n      receipt_unit: receiptUnit,\n      unit_price_minor: unitPriceMinor,\n      line_total_minor: lineTotal,\n      receipt_code: code,\n    };\n    pendingWeight = null;\n\n    if (isDeposit) {\n      adjustments.push(row);\n      previousProduct = null;\n    } else {\n      if (lineTotal < 0) {\n        issue('negative_product_total', lineNumber, line, 'Negative product lines need a return/cancellation rule, not a stock addition.');\n      }\n      row.discount_total_minor = 0;\n      row.net_line_total_minor = lineTotal;\n      products.push(row);\n      previousProduct = row;\n    }\n  }\n\n  discardPendingWeight('The item section ended before a product.');\n  if (!products.length && !adjustments.length) {\n    issue('no_recognized_items', 0, '', 'No products or adjustments were recognized.');\n  }\n  return result();\n});\n"
+          "jsCode": "const itemPattern = /^(?:(?<quantity>\\d+)[ \\t]*\\u20ac[ \\t]*x[ \\t]*(?<unit_price>\\d+,\\d{2})[ \\t]*)?(?<name>.+?)[ \\t]+(?<total>-?\\d+,\\d{2})[ \\t]*\\*?[ \\t]*(?<code>[AB]W?)$/;\nconst countedSuffixPattern = /^(?<name>.+?)[ \\t]+(?<unit_price>\\d+,\\d{2})[ \\t]*\\u20ac[ \\t]*x[ \\t]*(?<quantity>\\d+)[ \\t]+(?<total>-?\\d+,\\d{2})[ \\t]*\\*?[ \\t]*(?<code>[AB]W?)$/i;\nconst weightPattern = /^kg[ \\t]+x[ \\t]*(?<quantity>\\d+,\\d+)[ \\t]+(?<unit_price>\\d+,\\d{2})(?:[ \\t]*\\u20ac[ \\t]*\\/[ \\t]*kg)?$/i;\nconst discountPattern = /^App[ \\t]+Preis[ \\t]*\\/[ \\t]*Rabatt[ \\t]+(?<total>-?\\d+,\\d{2})(?:[ \\t]*\\*?[ \\t]*(?<code>[AB]W?))?$/i;\nconst unitPattern = /^\\u20ac[ \\t]*\\/[ \\t]*kg$/i;\n\nfunction toMinor(value) {\n  const [whole, fraction] = value.replace(/^-/, '').split(',');\n  const amount = Number(whole) * 100 + Number(fraction);\n  if (!Number.isSafeInteger(amount)) {\n    throw new Error(`Money amount exceeds the supported range: ${value}`);\n  }\n  return value.startsWith('-') ? -amount : amount;\n}\n\nreturn $input.all().map((input, inputIndex) => {\n  const products = [];\n  const adjustments = [];\n  const parseIssues = [];\n  let rawText = '';\n  let pendingWeight = null;\n  let previousProduct = null;\n\n  function issue(code, lineNumber, rawLine, reason) {\n    parseIssues.push({ code, line_number: lineNumber, raw_line: rawLine, reason });\n  }\n\n  function discardPendingWeight(reason) {\n    if (pendingWeight) {\n      issue('unattached_weight', pendingWeight.line_number, pendingWeight.raw_line, reason);\n      pendingWeight = null;\n    }\n  }\n\n  function result() {\n    return {\n      json: {\n        ...input.json,\n        retailer_key: 'edeka',\n        receipt_input_index: inputIndex,\n        rawText,\n        products,\n        adjustments,\n        parse_issues: parseIssues,\n        review_required: parseIssues.length > 0,\n      },\n      pairedItem: { item: inputIndex },\n    };\n  }\n\n  const text = input.json?.text;\n  if (typeof text !== 'string' || !text.trim()) {\n    issue('missing_text', 0, '', 'Expected a non-empty $json.text from Extract from File.');\n    return result();\n  }\n\n  const normalizedText = text.replace(/\\r\\n?/g, '\\n').replace(/[\\u00a0\\u202f]/g, ' ');\n  const start = /\\bEUR\\b/.exec(normalizedText);\n  const end = /\\bPosten[ \\t]*:/i.exec(normalizedText);\n  if (!start || !end || end.index <= start.index) {\n    issue('receipt_boundaries', 0, '', 'Could not locate the item section between EUR and Posten:.');\n    return result();\n  }\n\n  rawText = normalizedText.slice(start.index + start[0].length, end.index).trim();\n  if (!rawText) {\n    issue('empty_item_section', 0, '', 'The receipt item section is empty.');\n    return result();\n  }\n\n  for (const [index, rawLine] of rawText.split('\\n').entries()) {\n    const lineNumber = index + 1;\n    const line = rawLine.trim();\n    if (!line) continue;\n\n    if (/^-{3,}$/.test(line)) {\n      discardPendingWeight('A separator was encountered before a product.');\n      previousProduct = null;\n      continue;\n    }\n\n    if (unitPattern.test(line)) {\n      if (!previousProduct || previousProduct.receipt_unit !== 'kg' || pendingWeight) {\n        issue('unattached_unit', lineNumber, line, 'The EUR/kg label has no preceding weighted product.');\n      }\n      continue;\n    }\n\n    const weight = line.match(weightPattern);\n    if (weight) {\n      discardPendingWeight('Another weight line was encountered before a product.');\n      const quantity = Number(weight.groups.quantity.replace(',', '.'));\n      if (!Number.isFinite(quantity) || quantity <= 0) {\n        issue('invalid_quantity', lineNumber, line, 'Weight must be a positive finite number.');\n      }\n      pendingWeight = {\n        quantity,\n        unit_price_minor: toMinor(weight.groups.unit_price),\n        line_number: lineNumber,\n        raw_line: line,\n      };\n      previousProduct = null;\n      continue;\n    }\n\n    const discount = line.match(discountPattern);\n    if (discount) {\n      discardPendingWeight('A discount was encountered before a product.');\n      const amount = toMinor(discount.groups.total);\n      adjustments.push({\n        line_number: lineNumber,\n        raw_description: line,\n        line_kind: 'discount',\n        line_total_minor: amount,\n        receipt_code: discount.groups.code ?? null,\n        applies_to_line_number: previousProduct?.line_number ?? null,\n      });\n      if (!previousProduct || amount >= 0) {\n        issue('unresolved_discount', lineNumber, line, 'Expected a negative discount immediately after a product.');\n      } else {\n        previousProduct.discount_total_minor += amount;\n        previousProduct.net_line_total_minor += amount;\n        if (previousProduct.net_line_total_minor < 0) {\n          issue('negative_net_total', lineNumber, line, 'Discounts exceed the preceding product total.');\n        }\n      }\n      continue;\n    }\n\n    const match = line.match(countedSuffixPattern) ?? line.match(itemPattern);\n    if (!match) {\n      discardPendingWeight('An unrecognized line was encountered before a product.');\n      issue('unrecognized_line', lineNumber, line, 'This line needs a parsing rule or manual review.');\n      previousProduct = null;\n      continue;\n    }\n\n    const { name, quantity, unit_price: unitPrice, total, code } = match.groups;\n    const isDeposit = /^(?:Pfand\\b|Leerg)/i.test(name);\n    if (pendingWeight && (quantity !== undefined || isDeposit)) {\n      issue('conflicting_quantity', lineNumber, line, 'A weight cannot be combined with a counted item or deposit.');\n    }\n\n    const receiptQuantity = pendingWeight?.quantity ?? Number(quantity ?? 1);\n    const receiptUnit = pendingWeight ? 'kg' : 'item';\n    const lineTotal = toMinor(total);\n    const unitPriceMinor = pendingWeight?.unit_price_minor\n      ?? (unitPrice === undefined ? lineTotal : toMinor(unitPrice));\n\n    if (!Number.isSafeInteger(receiptQuantity) && !pendingWeight) {\n      issue('invalid_quantity', lineNumber, line, 'Item count exceeds the supported integer range.');\n    }\n    if (!Number.isFinite(receiptQuantity) || receiptQuantity <= 0) {\n      issue('invalid_quantity', lineNumber, line, 'Quantity must be a positive finite number.');\n    }\n    const calculatedTotal = Math.round(receiptQuantity * unitPriceMinor);\n    if (!Number.isSafeInteger(calculatedTotal) || Math.abs(calculatedTotal - lineTotal) > 1) {\n      issue('price_mismatch', lineNumber, line, 'Quantity multiplied by unit price differs from the printed total by more than one cent.');\n    }\n\n    const row = {\n      retailer_key: 'edeka',\n      receipt_input_index: inputIndex,\n      ...(input.json.source_key === undefined ? {} : { source_key: input.json.source_key }),\n      line_number: lineNumber,\n      raw_description: line,\n      product_name: name.trim(),\n      normalized_description: name.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLowerCase(),\n      line_kind: isDeposit ? 'deposit' : 'product',\n      receipt_quantity: receiptQuantity,\n      receipt_unit: receiptUnit,\n      unit_price_minor: unitPriceMinor,\n      line_total_minor: lineTotal,\n      receipt_code: code,\n    };\n    pendingWeight = null;\n\n    if (isDeposit) {\n      adjustments.push(row);\n      previousProduct = null;\n    } else {\n      if (lineTotal < 0) {\n        issue('negative_product_total', lineNumber, line, 'Negative product lines need a return/cancellation rule, not a stock addition.');\n      }\n      row.discount_total_minor = 0;\n      row.net_line_total_minor = lineTotal;\n      products.push(row);\n      previousProduct = row;\n    }\n  }\n\n  discardPendingWeight('The item section ended before a product.');\n  if (!products.length && !adjustments.length) {\n    issue('no_recognized_items', 0, '', 'No products or adjustments were recognized.');\n  }\n  return result();\n});\n"
         },
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          1728,
-          496
+          6416,
+          1280
         ],
-        "id": "56475f85-fa71-43c9-a83e-dabb62aa7d45",
+        "id": "b1707880-2d61-4cf5-b997-06dfd6fe18d4",
         "name": "Parse EDEKA receipts",
         "notesInFlow": true,
         "notes": "Input: full extracted PDF text in json.text, one item per PDF. Output: one receipt with products, adjustments and parse_issues. No database or Grocy writes. Item counts and weight are not package-size conversions."
@@ -147,10 +147,10 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          736,
-          496
+          5424,
+          1280
         ],
-        "id": "5f834c69-3a21-4bc0-827e-66c9447b6f67",
+        "id": "093b48ab-93b7-4ae2-a42a-744dff0d61a0",
         "name": "Select receipt PDFs"
       },
       {
@@ -160,10 +160,10 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          1216,
-          496
+          5904,
+          1280
         ],
-        "id": "88dbc916-e2d3-43e3-9423-2b84fc733bc1",
+        "id": "06e65693-a920-4d52-bcb1-07b7bb0bfd49",
         "name": "Normalize receipt identity"
       },
       {
@@ -174,10 +174,10 @@
         "type": "n8n-nodes-base.crypto",
         "typeVersion": 2,
         "position": [
-          1472,
-          496
+          6160,
+          1280
         ],
-        "id": "576b1bc1-c216-4c87-81d4-b05439570688",
+        "id": "f5a8a30e-7deb-42fb-9878-698b13e189bc",
         "name": "Hash receipt identity"
       },
       {
@@ -208,10 +208,10 @@
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.5,
         "position": [
-          2512,
-          496
+          7200,
+          1280
         ],
-        "id": "aa90011c-9040-49af-99ad-b6cf76823af5",
+        "id": "5aec65a7-48b2-4066-bafd-5efc555c69ac",
         "name": "HTTP Request",
         "executeOnce": true,
         "credentials": {
@@ -235,10 +235,10 @@
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.5,
         "position": [
-          2032,
-          496
+          6720,
+          1280
         ],
-        "id": "4a801e9f-d9c1-4f72-b1b3-89684ce69dc0",
+        "id": "a8de15ca-c787-4e78-980f-1b88df25c9b5",
         "name": "Post to Ticket Reviewer",
         "credentials": {
           "httpBasicAuth": {
@@ -255,10 +255,10 @@
         "type": "n8n-nodes-base.aggregate",
         "typeVersion": 1,
         "position": [
-          2256,
-          496
+          6944,
+          1280
         ],
-        "id": "f244cc36-ffa9-4b9c-948b-e7b305834f7a",
+        "id": "de7ed6db-9a78-4138-9751-4103c6311a19",
         "name": "Aggregate"
       },
       {
@@ -280,12 +280,12 @@
         "type": "n8n-nodes-base.formTrigger",
         "typeVersion": 2.6,
         "position": [
-          560,
-          896
+          5248,
+          1680
         ],
-        "id": "19b29704-27f4-4205-8bd6-ea7a1a6a59f3",
+        "id": "5912f758-3f61-4880-8781-7de9c84d9e13",
         "name": "On form submission",
-        "webhookId": "08ba009d-9148-4807-bcc8-04f1ba5c5663"
+        "webhookId": "b39b591d-815e-4c06-8ddc-16ed04b77291"
       },
       {
         "parameters": {
@@ -299,10 +299,10 @@
         "type": "n8n-nodes-tesseractjs.tesseractNode",
         "typeVersion": 1,
         "position": [
-          784,
-          896
+          5472,
+          1680
         ],
-        "id": "692771c5-ee97-4328-88d5-1ef010093fdb",
+        "id": "25326249-1e74-4369-9735-5819151837e3",
         "name": "Tesseract"
       }
     ],
@@ -417,11 +417,6 @@
           ]
         ]
       },
-      "HTTP Request": {
-        "main": [
-          []
-        ]
-      },
       "Aggregate": {
         "main": [
           [
@@ -458,13 +453,13 @@
     },
     "nodeGroups": [],
     "authors": "Gonzalo Garcia",
-    "name": "Version 5a9456ca",
+    "name": "Version 084ad8d6",
     "description": "",
     "autosaved": true,
-    "createdAt": "2026-11-28T22:25:36.937Z",
-    "updatedAt": "2026-11-28T22:39:08.000Z"
+    "createdAt": "2026-12-11T15:24:27.166Z",
+    "updatedAt": "2026-12-11T15:26:42.000Z"
   },
-  "activeVersionId": "5a9456ca-69e3-4c3f-bb26-28e3c4677bb8",
+  "activeVersionId": "084ad8d6-c069-4d4a-81c0-22c8e9d35554",
   "connections": {
     "Gmail Trigger": {
       "main": [
@@ -576,11 +571,6 @@
         ]
       ]
     },
-    "HTTP Request": {
-      "main": [
-        []
-      ]
-    },
     "Aggregate": {
       "main": [
         [
@@ -643,10 +633,10 @@
       "type": "n8n-nodes-base.gmailTrigger",
       "typeVersion": 1.4,
       "position": [
-        0,
-        512
+        4688,
+        1296
       ],
-      "id": "8a7271c1-83f2-49c4-adf6-d22344537cb1",
+      "id": "b884b9fe-fa1a-4603-bdaf-a06b136b390c",
       "name": "Gmail Trigger",
       "credentials": {
         "gmailOAuth2": {
@@ -684,10 +674,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        240,
-        512
+        4928,
+        1296
       ],
-      "id": "0ac818d7-dcbb-4f77-b2e2-f52374641452",
+      "id": "01373fd5-28dd-4b2d-82ab-be2931c1b820",
       "name": "If",
       "alwaysOutputData": false
     },
@@ -696,10 +686,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        736
+        4688,
+        1520
       ],
-      "id": "77a30886-e589-4bfd-898b-5232d6d6cbbb",
+      "id": "b397ae10-c3ed-4fbd-82a1-92eb585b91ce",
       "name": "When clicking ‘Execute workflow’"
     },
     {
@@ -714,12 +704,12 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        512,
-        496
+        5200,
+        1280
       ],
-      "id": "b3e6e754-545a-42fc-b501-d02e90496a0e",
+      "id": "fe0f393a-dd43-49b6-9916-49fafc898380",
       "name": "Get a message",
-      "webhookId": "1b46bb82-6541-4e6d-aeb4-ab72d4c71976",
+      "webhookId": "c921d97c-8825-4b44-9cc3-a891ed6346e6",
       "credentials": {
         "gmailOAuth2": {
           "id": "kgdmXnWubdvjCrbs",
@@ -739,23 +729,23 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        976,
-        496
+        5664,
+        1280
       ],
-      "id": "e8250ae7-9e91-497f-bc95-ec15701ad863",
+      "id": "d43a63f5-606b-4357-844b-75c2e9e8ed26",
       "name": "Extract from File"
     },
     {
       "parameters": {
-        "jsCode": "const itemPattern = /^(?:(?<quantity>\\d+)[ \\t]*\\u20ac[ \\t]*x[ \\t]*(?<unit_price>\\d+,\\d{2})[ \\t]*)?(?<name>.+?)[ \\t]+(?<total>-?\\d+,\\d{2})[ \\t]*\\*?[ \\t]*(?<code>AW|A|B)$/;\nconst weightPattern = /^kg[ \\t]+x[ \\t]*(?<quantity>\\d+,\\d+)[ \\t]+(?<unit_price>\\d+,\\d{2})(?:[ \\t]*\\u20ac[ \\t]*\\/[ \\t]*kg)?$/i;\nconst discountPattern = /^App[ \\t]+Preis[ \\t]*\\/[ \\t]*Rabatt[ \\t]+(?<total>-?\\d+,\\d{2})(?:[ \\t]*\\*?[ \\t]*(?<code>AW|A|B))?$/i;\nconst unitPattern = /^\\u20ac[ \\t]*\\/[ \\t]*kg$/i;\n\nfunction toMinor(value) {\n  const [whole, fraction] = value.replace(/^-/, '').split(',');\n  const amount = Number(whole) * 100 + Number(fraction);\n  if (!Number.isSafeInteger(amount)) {\n    throw new Error(`Money amount exceeds the supported range: ${value}`);\n  }\n  return value.startsWith('-') ? -amount : amount;\n}\n\nreturn $input.all().map((input, inputIndex) => {\n  const products = [];\n  const adjustments = [];\n  const parseIssues = [];\n  let rawText = '';\n  let pendingWeight = null;\n  let previousProduct = null;\n\n  function issue(code, lineNumber, rawLine, reason) {\n    parseIssues.push({ code, line_number: lineNumber, raw_line: rawLine, reason });\n  }\n\n  function discardPendingWeight(reason) {\n    if (pendingWeight) {\n      issue('unattached_weight', pendingWeight.line_number, pendingWeight.raw_line, reason);\n      pendingWeight = null;\n    }\n  }\n\n  function result() {\n    return {\n      json: {\n        ...input.json,\n        retailer_key: 'edeka',\n        receipt_input_index: inputIndex,\n        rawText,\n        products,\n        adjustments,\n        parse_issues: parseIssues,\n        review_required: parseIssues.length > 0,\n      },\n      pairedItem: { item: inputIndex },\n    };\n  }\n\n  const text = input.json?.text;\n  if (typeof text !== 'string' || !text.trim()) {\n    issue('missing_text', 0, '', 'Expected a non-empty $json.text from Extract from File.');\n    return result();\n  }\n\n  const normalizedText = text.replace(/\\r\\n?/g, '\\n').replace(/[\\u00a0\\u202f]/g, ' ');\n  const start = /\\bEUR\\b/.exec(normalizedText);\n  const end = /\\bPosten[ \\t]*:/i.exec(normalizedText);\n  if (!start || !end || end.index <= start.index) {\n    issue('receipt_boundaries', 0, '', 'Could not locate the item section between EUR and Posten:.');\n    return result();\n  }\n\n  rawText = normalizedText.slice(start.index + start[0].length, end.index).trim();\n  if (!rawText) {\n    issue('empty_item_section', 0, '', 'The receipt item section is empty.');\n    return result();\n  }\n\n  for (const [index, rawLine] of rawText.split('\\n').entries()) {\n    const lineNumber = index + 1;\n    const line = rawLine.trim();\n    if (!line) continue;\n\n    if (/^-{3,}$/.test(line)) {\n      discardPendingWeight('A separator was encountered before a product.');\n      previousProduct = null;\n      continue;\n    }\n\n    if (unitPattern.test(line)) {\n      if (!previousProduct || previousProduct.receipt_unit !== 'kg' || pendingWeight) {\n        issue('unattached_unit', lineNumber, line, 'The EUR/kg label has no preceding weighted product.');\n      }\n      continue;\n    }\n\n    const weight = line.match(weightPattern);\n    if (weight) {\n      discardPendingWeight('Another weight line was encountered before a product.');\n      const quantity = Number(weight.groups.quantity.replace(',', '.'));\n      if (!Number.isFinite(quantity) || quantity <= 0) {\n        issue('invalid_quantity', lineNumber, line, 'Weight must be a positive finite number.');\n      }\n      pendingWeight = {\n        quantity,\n        unit_price_minor: toMinor(weight.groups.unit_price),\n        line_number: lineNumber,\n        raw_line: line,\n      };\n      previousProduct = null;\n      continue;\n    }\n\n    const discount = line.match(discountPattern);\n    if (discount) {\n      discardPendingWeight('A discount was encountered before a product.');\n      const amount = toMinor(discount.groups.total);\n      adjustments.push({\n        line_number: lineNumber,\n        raw_description: line,\n        line_kind: 'discount',\n        line_total_minor: amount,\n        receipt_code: discount.groups.code ?? null,\n        applies_to_line_number: previousProduct?.line_number ?? null,\n      });\n      if (!previousProduct || amount >= 0) {\n        issue('unresolved_discount', lineNumber, line, 'Expected a negative discount immediately after a product.');\n      } else {\n        previousProduct.discount_total_minor += amount;\n        previousProduct.net_line_total_minor += amount;\n        if (previousProduct.net_line_total_minor < 0) {\n          issue('negative_net_total', lineNumber, line, 'Discounts exceed the preceding product total.');\n        }\n      }\n      continue;\n    }\n\n    const match = line.match(itemPattern);\n    if (!match) {\n      discardPendingWeight('An unrecognized line was encountered before a product.');\n      issue('unrecognized_line', lineNumber, line, 'This line needs a parsing rule or manual review.');\n      previousProduct = null;\n      continue;\n    }\n\n    const { name, quantity, unit_price: unitPrice, total, code } = match.groups;\n    const isDeposit = /^(?:Pfand\\b|Leerg)/i.test(name);\n    if (pendingWeight && (quantity !== undefined || isDeposit)) {\n      issue('conflicting_quantity', lineNumber, line, 'A weight cannot be combined with a counted item or deposit.');\n    }\n\n    const receiptQuantity = pendingWeight?.quantity ?? Number(quantity ?? 1);\n    const receiptUnit = pendingWeight ? 'kg' : 'item';\n    const lineTotal = toMinor(total);\n    const unitPriceMinor = pendingWeight?.unit_price_minor\n      ?? (unitPrice === undefined ? lineTotal : toMinor(unitPrice));\n\n    if (!Number.isSafeInteger(receiptQuantity) && !pendingWeight) {\n      issue('invalid_quantity', lineNumber, line, 'Item count exceeds the supported integer range.');\n    }\n    if (!Number.isFinite(receiptQuantity) || receiptQuantity <= 0) {\n      issue('invalid_quantity', lineNumber, line, 'Quantity must be a positive finite number.');\n    }\n    const calculatedTotal = Math.round(receiptQuantity * unitPriceMinor);\n    if (!Number.isSafeInteger(calculatedTotal) || Math.abs(calculatedTotal - lineTotal) > 1) {\n      issue('price_mismatch', lineNumber, line, 'Quantity multiplied by unit price differs from the printed total by more than one cent.');\n    }\n\n    const row = {\n      retailer_key: 'edeka',\n      receipt_input_index: inputIndex,\n      ...(input.json.source_key === undefined ? {} : { source_key: input.json.source_key }),\n      line_number: lineNumber,\n      raw_description: line,\n      product_name: name.trim(),\n      normalized_description: name.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLowerCase(),\n      line_kind: isDeposit ? 'deposit' : 'product',\n      receipt_quantity: receiptQuantity,\n      receipt_unit: receiptUnit,\n      unit_price_minor: unitPriceMinor,\n      line_total_minor: lineTotal,\n      receipt_code: code,\n    };\n    pendingWeight = null;\n\n    if (isDeposit) {\n      adjustments.push(row);\n      previousProduct = null;\n    } else {\n      if (lineTotal < 0) {\n        issue('negative_product_total', lineNumber, line, 'Negative product lines need a return/cancellation rule, not a stock addition.');\n      }\n      row.discount_total_minor = 0;\n      row.net_line_total_minor = lineTotal;\n      products.push(row);\n      previousProduct = row;\n    }\n  }\n\n  discardPendingWeight('The item section ended before a product.');\n  if (!products.length && !adjustments.length) {\n    issue('no_recognized_items', 0, '', 'No products or adjustments were recognized.');\n  }\n  return result();\n});\n"
+        "jsCode": "const itemPattern = /^(?:(?<quantity>\\d+)[ \\t]*\\u20ac[ \\t]*x[ \\t]*(?<unit_price>\\d+,\\d{2})[ \\t]*)?(?<name>.+?)[ \\t]+(?<total>-?\\d+,\\d{2})[ \\t]*\\*?[ \\t]*(?<code>[AB]W?)$/;\nconst countedSuffixPattern = /^(?<name>.+?)[ \\t]+(?<unit_price>\\d+,\\d{2})[ \\t]*\\u20ac[ \\t]*x[ \\t]*(?<quantity>\\d+)[ \\t]+(?<total>-?\\d+,\\d{2})[ \\t]*\\*?[ \\t]*(?<code>[AB]W?)$/i;\nconst weightPattern = /^kg[ \\t]+x[ \\t]*(?<quantity>\\d+,\\d+)[ \\t]+(?<unit_price>\\d+,\\d{2})(?:[ \\t]*\\u20ac[ \\t]*\\/[ \\t]*kg)?$/i;\nconst discountPattern = /^App[ \\t]+Preis[ \\t]*\\/[ \\t]*Rabatt[ \\t]+(?<total>-?\\d+,\\d{2})(?:[ \\t]*\\*?[ \\t]*(?<code>[AB]W?))?$/i;\nconst unitPattern = /^\\u20ac[ \\t]*\\/[ \\t]*kg$/i;\n\nfunction toMinor(value) {\n  const [whole, fraction] = value.replace(/^-/, '').split(',');\n  const amount = Number(whole) * 100 + Number(fraction);\n  if (!Number.isSafeInteger(amount)) {\n    throw new Error(`Money amount exceeds the supported range: ${value}`);\n  }\n  return value.startsWith('-') ? -amount : amount;\n}\n\nreturn $input.all().map((input, inputIndex) => {\n  const products = [];\n  const adjustments = [];\n  const parseIssues = [];\n  let rawText = '';\n  let pendingWeight = null;\n  let previousProduct = null;\n\n  function issue(code, lineNumber, rawLine, reason) {\n    parseIssues.push({ code, line_number: lineNumber, raw_line: rawLine, reason });\n  }\n\n  function discardPendingWeight(reason) {\n    if (pendingWeight) {\n      issue('unattached_weight', pendingWeight.line_number, pendingWeight.raw_line, reason);\n      pendingWeight = null;\n    }\n  }\n\n  function result() {\n    return {\n      json: {\n        ...input.json,\n        retailer_key: 'edeka',\n        receipt_input_index: inputIndex,\n        rawText,\n        products,\n        adjustments,\n        parse_issues: parseIssues,\n        review_required: parseIssues.length > 0,\n      },\n      pairedItem: { item: inputIndex },\n    };\n  }\n\n  const text = input.json?.text;\n  if (typeof text !== 'string' || !text.trim()) {\n    issue('missing_text', 0, '', 'Expected a non-empty $json.text from Extract from File.');\n    return result();\n  }\n\n  const normalizedText = text.replace(/\\r\\n?/g, '\\n').replace(/[\\u00a0\\u202f]/g, ' ');\n  const start = /\\bEUR\\b/.exec(normalizedText);\n  const end = /\\bPosten[ \\t]*:/i.exec(normalizedText);\n  if (!start || !end || end.index <= start.index) {\n    issue('receipt_boundaries', 0, '', 'Could not locate the item section between EUR and Posten:.');\n    return result();\n  }\n\n  rawText = normalizedText.slice(start.index + start[0].length, end.index).trim();\n  if (!rawText) {\n    issue('empty_item_section', 0, '', 'The receipt item section is empty.');\n    return result();\n  }\n\n  for (const [index, rawLine] of rawText.split('\\n').entries()) {\n    const lineNumber = index + 1;\n    const line = rawLine.trim();\n    if (!line) continue;\n\n    if (/^-{3,}$/.test(line)) {\n      discardPendingWeight('A separator was encountered before a product.');\n      previousProduct = null;\n      continue;\n    }\n\n    if (unitPattern.test(line)) {\n      if (!previousProduct || previousProduct.receipt_unit !== 'kg' || pendingWeight) {\n        issue('unattached_unit', lineNumber, line, 'The EUR/kg label has no preceding weighted product.');\n      }\n      continue;\n    }\n\n    const weight = line.match(weightPattern);\n    if (weight) {\n      discardPendingWeight('Another weight line was encountered before a product.');\n      const quantity = Number(weight.groups.quantity.replace(',', '.'));\n      if (!Number.isFinite(quantity) || quantity <= 0) {\n        issue('invalid_quantity', lineNumber, line, 'Weight must be a positive finite number.');\n      }\n      pendingWeight = {\n        quantity,\n        unit_price_minor: toMinor(weight.groups.unit_price),\n        line_number: lineNumber,\n        raw_line: line,\n      };\n      previousProduct = null;\n      continue;\n    }\n\n    const discount = line.match(discountPattern);\n    if (discount) {\n      discardPendingWeight('A discount was encountered before a product.');\n      const amount = toMinor(discount.groups.total);\n      adjustments.push({\n        line_number: lineNumber,\n        raw_description: line,\n        line_kind: 'discount',\n        line_total_minor: amount,\n        receipt_code: discount.groups.code ?? null,\n        applies_to_line_number: previousProduct?.line_number ?? null,\n      });\n      if (!previousProduct || amount >= 0) {\n        issue('unresolved_discount', lineNumber, line, 'Expected a negative discount immediately after a product.');\n      } else {\n        previousProduct.discount_total_minor += amount;\n        previousProduct.net_line_total_minor += amount;\n        if (previousProduct.net_line_total_minor < 0) {\n          issue('negative_net_total', lineNumber, line, 'Discounts exceed the preceding product total.');\n        }\n      }\n      continue;\n    }\n\n    const match = line.match(countedSuffixPattern) ?? line.match(itemPattern);\n    if (!match) {\n      discardPendingWeight('An unrecognized line was encountered before a product.');\n      issue('unrecognized_line', lineNumber, line, 'This line needs a parsing rule or manual review.');\n      previousProduct = null;\n      continue;\n    }\n\n    const { name, quantity, unit_price: unitPrice, total, code } = match.groups;\n    const isDeposit = /^(?:Pfand\\b|Leerg)/i.test(name);\n    if (pendingWeight && (quantity !== undefined || isDeposit)) {\n      issue('conflicting_quantity', lineNumber, line, 'A weight cannot be combined with a counted item or deposit.');\n    }\n\n    const receiptQuantity = pendingWeight?.quantity ?? Number(quantity ?? 1);\n    const receiptUnit = pendingWeight ? 'kg' : 'item';\n    const lineTotal = toMinor(total);\n    const unitPriceMinor = pendingWeight?.unit_price_minor\n      ?? (unitPrice === undefined ? lineTotal : toMinor(unitPrice));\n\n    if (!Number.isSafeInteger(receiptQuantity) && !pendingWeight) {\n      issue('invalid_quantity', lineNumber, line, 'Item count exceeds the supported integer range.');\n    }\n    if (!Number.isFinite(receiptQuantity) || receiptQuantity <= 0) {\n      issue('invalid_quantity', lineNumber, line, 'Quantity must be a positive finite number.');\n    }\n    const calculatedTotal = Math.round(receiptQuantity * unitPriceMinor);\n    if (!Number.isSafeInteger(calculatedTotal) || Math.abs(calculatedTotal - lineTotal) > 1) {\n      issue('price_mismatch', lineNumber, line, 'Quantity multiplied by unit price differs from the printed total by more than one cent.');\n    }\n\n    const row = {\n      retailer_key: 'edeka',\n      receipt_input_index: inputIndex,\n      ...(input.json.source_key === undefined ? {} : { source_key: input.json.source_key }),\n      line_number: lineNumber,\n      raw_description: line,\n      product_name: name.trim(),\n      normalized_description: name.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLowerCase(),\n      line_kind: isDeposit ? 'deposit' : 'product',\n      receipt_quantity: receiptQuantity,\n      receipt_unit: receiptUnit,\n      unit_price_minor: unitPriceMinor,\n      line_total_minor: lineTotal,\n      receipt_code: code,\n    };\n    pendingWeight = null;\n\n    if (isDeposit) {\n      adjustments.push(row);\n      previousProduct = null;\n    } else {\n      if (lineTotal < 0) {\n        issue('negative_product_total', lineNumber, line, 'Negative product lines need a return/cancellation rule, not a stock addition.');\n      }\n      row.discount_total_minor = 0;\n      row.net_line_total_minor = lineTotal;\n      products.push(row);\n      previousProduct = row;\n    }\n  }\n\n  discardPendingWeight('The item section ended before a product.');\n  if (!products.length && !adjustments.length) {\n    issue('no_recognized_items', 0, '', 'No products or adjustments were recognized.');\n  }\n  return result();\n});\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1728,
-        496
+        6416,
+        1280
       ],
-      "id": "56475f85-fa71-43c9-a83e-dabb62aa7d45",
+      "id": "b1707880-2d61-4cf5-b997-06dfd6fe18d4",
       "name": "Parse EDEKA receipts",
       "notesInFlow": true,
       "notes": "Input: full extracted PDF text in json.text, one item per PDF. Output: one receipt with products, adjustments and parse_issues. No database or Grocy writes. Item counts and weight are not package-size conversions."
@@ -767,10 +757,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        736,
-        496
+        5424,
+        1280
       ],
-      "id": "5f834c69-3a21-4bc0-827e-66c9447b6f67",
+      "id": "093b48ab-93b7-4ae2-a42a-744dff0d61a0",
       "name": "Select receipt PDFs"
     },
     {
@@ -780,10 +770,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1216,
-        496
+        5904,
+        1280
       ],
-      "id": "88dbc916-e2d3-43e3-9423-2b84fc733bc1",
+      "id": "06e65693-a920-4d52-bcb1-07b7bb0bfd49",
       "name": "Normalize receipt identity"
     },
     {
@@ -794,10 +784,10 @@
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 2,
       "position": [
-        1472,
-        496
+        6160,
+        1280
       ],
-      "id": "576b1bc1-c216-4c87-81d4-b05439570688",
+      "id": "f5a8a30e-7deb-42fb-9878-698b13e189bc",
       "name": "Hash receipt identity"
     },
     {
@@ -828,10 +818,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2512,
-        496
+        7200,
+        1280
       ],
-      "id": "aa90011c-9040-49af-99ad-b6cf76823af5",
+      "id": "5aec65a7-48b2-4066-bafd-5efc555c69ac",
       "name": "HTTP Request",
       "executeOnce": true,
       "credentials": {
@@ -855,10 +845,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2032,
-        496
+        6720,
+        1280
       ],
-      "id": "4a801e9f-d9c1-4f72-b1b3-89684ce69dc0",
+      "id": "a8de15ca-c787-4e78-980f-1b88df25c9b5",
       "name": "Post to Ticket Reviewer",
       "credentials": {
         "httpBasicAuth": {
@@ -875,10 +865,10 @@
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        2256,
-        496
+        6944,
+        1280
       ],
-      "id": "f244cc36-ffa9-4b9c-948b-e7b305834f7a",
+      "id": "de7ed6db-9a78-4138-9751-4103c6311a19",
       "name": "Aggregate"
     },
     {
@@ -900,12 +890,12 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.6,
       "position": [
-        560,
-        896
+        5248,
+        1680
       ],
-      "id": "19b29704-27f4-4205-8bd6-ea7a1a6a59f3",
+      "id": "5912f758-3f61-4880-8781-7de9c84d9e13",
       "name": "On form submission",
-      "webhookId": "08ba009d-9148-4807-bcc8-04f1ba5c5663"
+      "webhookId": "b39b591d-815e-4c06-8ddc-16ed04b77291"
     },
     {
       "parameters": {
@@ -919,10 +909,10 @@
       "type": "n8n-nodes-tesseractjs.tesseractNode",
       "typeVersion": 1,
       "position": [
-        784,
-        896
+        5472,
+        1680
       ],
-      "id": "692771c5-ee97-4328-88d5-1ef010093fdb",
+      "id": "25326249-1e74-4369-9735-5819151837e3",
       "name": "Tesseract"
     }
   ],
@@ -1083,6 +1073,6 @@
   },
   "tags": [],
   "triggerCount": 2,
-  "updatedAt": "2026-11-28T22:25:36.936Z",
-  "versionId": "5a9456ca-69e3-4c3f-bb26-28e3c4677bb8"
+  "updatedAt": "2026-12-11T15:24:27.160Z",
+  "versionId": "084ad8d6-c069-4d4a-81c0-22c8e9d35554"
 }
