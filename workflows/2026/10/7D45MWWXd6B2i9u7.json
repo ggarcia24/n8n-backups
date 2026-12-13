@@ -235,7 +235,7 @@
   },
   "createdAt": "2026-10-28T12:22:09.918Z",
   "id": "7D45MWWXd6B2i9u7",
-  "isArchived": false,
+  "isArchived": true,
   "meta": {
     "templateCredsSetupCompleted": true
   },
@@ -932,6 +932,6 @@
   },
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-11-10T20:44:37.070Z",
-  "versionId": "e5207289-5b94-458e-a24c-15ea9f9c7e53"
+  "updatedAt": "2026-12-12T13:45:38.000Z",
+  "versionId": "045cacdf-fe2e-46b7-b6bb-426609549bcc"
 }
