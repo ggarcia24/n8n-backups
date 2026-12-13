@@ -1,7 +1,7 @@
 {
   "active": true,
   "activeVersion": {
-    "versionId": "0f306551-de92-4b01-865e-145cd7b1bc28",
+    "versionId": "fe1d353c-d808-47c1-b97e-6a6392bdeb0d",
     "workflowId": "LkpRl0xfayiafayK",
     "nodes": [
       {
@@ -333,12 +333,6 @@
           "rawContentType": "application/vnd.olrapi.jsonlogic+json",
           "body": "={{ JSON.stringify({ glob: [$json.config.booksFolder + \"/*.md\", { var: \"path\" }] }) }}",
           "options": {
-            "batching": {
-              "batch": {
-                "batchSize": 1,
-                "batchInterval": 1100
-              }
-            },
             "redirect": {
               "redirect": {
                 "followRedirects": false
@@ -398,12 +392,6 @@
             ]
           },
           "options": {
-            "batching": {
-              "batch": {
-                "batchSize": 1,
-                "batchInterval": 1100
-              }
-            },
             "redirect": {
               "redirect": {
                 "followRedirects": false
@@ -591,12 +579,6 @@
           "rawContentType": "text/markdown",
           "body": "={{ $json.proposedContent }}",
           "options": {
-            "batching": {
-              "batch": {
-                "batchSize": 1,
-                "batchInterval": 1100
-              }
-            },
             "redirect": {
               "redirect": {
                 "followRedirects": false
@@ -640,12 +622,6 @@
             ]
           },
           "options": {
-            "batching": {
-              "batch": {
-                "batchSize": 1,
-                "batchInterval": 1100
-              }
-            },
             "redirect": {
               "redirect": {
                 "followRedirects": false
@@ -967,13 +943,13 @@
     },
     "nodeGroups": [],
     "authors": "Gonzalo Garcia",
-    "name": "Version 0f306551",
+    "name": "Version fe1d353c",
     "description": "",
     "autosaved": true,
-    "createdAt": "2026-10-27T18:00:49.691Z",
-    "updatedAt": "2026-10-27T18:00:53.000Z"
+    "createdAt": "2026-12-12T13:47:46.182Z",
+    "updatedAt": "2026-12-12T13:48:22.000Z"
   },
-  "activeVersionId": "0f306551-de92-4b01-865e-145cd7b1bc28",
+  "activeVersionId": "fe1d353c-d808-47c1-b97e-6a6392bdeb0d",
   "connections": {
     "Manual preview": {
       "main": [
@@ -1568,12 +1544,6 @@
         "rawContentType": "application/vnd.olrapi.jsonlogic+json",
         "body": "={{ JSON.stringify({ glob: [$json.config.booksFolder + \"/*.md\", { var: \"path\" }] }) }}",
         "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 1,
-              "batchInterval": 1100
-            }
-          },
           "redirect": {
             "redirect": {
               "followRedirects": false
@@ -1633,12 +1603,6 @@
           ]
         },
         "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 1,
-              "batchInterval": 1100
-            }
-          },
           "redirect": {
             "redirect": {
               "followRedirects": false
@@ -1826,12 +1790,6 @@
         "rawContentType": "text/markdown",
         "body": "={{ $json.proposedContent }}",
         "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 1,
-              "batchInterval": 1100
-            }
-          },
           "redirect": {
             "redirect": {
               "followRedirects": false
@@ -1875,12 +1833,6 @@
           ]
         },
         "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 1,
-              "batchInterval": 1100
-            }
-          },
           "redirect": {
             "redirect": {
               "followRedirects": false
@@ -1975,6 +1927,6 @@
   },
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-10-27T18:00:49.688Z",
-  "versionId": "0f306551-de92-4b01-865e-145cd7b1bc28"
+  "updatedAt": "2026-12-12T13:47:46.169Z",
+  "versionId": "fe1d353c-d808-47c1-b97e-6a6392bdeb0d"
 }
