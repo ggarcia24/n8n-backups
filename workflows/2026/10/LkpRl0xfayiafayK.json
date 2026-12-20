@@ -1,7 +1,7 @@
 {
   "active": true,
   "activeVersion": {
-    "versionId": "fe1d353c-d808-47c1-b97e-6a6392bdeb0d",
+    "versionId": "16c91433-287e-4618-9f7f-eada2ae33121",
     "workflowId": "LkpRl0xfayiafayK",
     "nodes": [
       {
@@ -402,7 +402,13 @@
                 "fullResponse": true
               }
             },
-            "timeout": 30000
+            "timeout": 30000,
+            "batching": {
+              "batch": {
+                "batchSize": 1,
+                "batchInterval": 200
+              }
+            }
           }
         },
         "id": "3d78373a-1acd-4e26-b7ab-0c18292e9458",
@@ -589,7 +595,13 @@
                 "fullResponse": true
               }
             },
-            "timeout": 30000
+            "timeout": 30000,
+            "batching": {
+              "batch": {
+                "batchSize": 1,
+                "batchInterval": 200
+              }
+            }
           }
         },
         "id": "55edb83f-e61f-45ff-b3b6-61e5b0f5aee2",
@@ -632,7 +644,13 @@
                 "fullResponse": true
               }
             },
-            "timeout": 30000
+            "timeout": 30000,
+            "batching": {
+              "batch": {
+                "batchSize": 1,
+                "batchInterval": 200
+              }
+            }
           }
         },
         "id": "79e773d5-9dee-404a-a79e-4001543440a0",
@@ -942,14 +960,14 @@
       }
     },
     "nodeGroups": [],
-    "authors": "Gonzalo Garcia",
-    "name": "Version fe1d353c",
-    "description": "",
-    "autosaved": true,
-    "createdAt": "2026-12-12T13:47:46.182Z",
-    "updatedAt": "2026-12-12T13:48:22.000Z"
+    "authors": "Gonzalo Garcia (via MCP)",
+    "name": "Fix Obsidian request bursts",
+    "description": "Prevent vault timeouts by pacing bulk note reads, guarded writes and read-back verification at one request every 200ms. Full read-only execution 3127 completed successfully with 494 notes plus template and 482 Hardcover books; no identity conflicts or note writes. Original write mode, matching, conditional headers, credentials, schedule and all other behavior preserved.",
+    "autosaved": false,
+    "createdAt": "2026-12-19T10:25:48.136Z",
+    "updatedAt": "2026-12-19T10:26:40.000Z"
   },
-  "activeVersionId": "fe1d353c-d808-47c1-b97e-6a6392bdeb0d",
+  "activeVersionId": "16c91433-287e-4618-9f7f-eada2ae33121",
   "connections": {
     "Manual preview": {
       "main": [
@@ -1211,7 +1229,10 @@
   "createdAt": "2026-10-27T12:29:16.254Z",
   "id": "LkpRl0xfayiafayK",
   "isArchived": false,
-  "meta": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
   "name": "Hardcover to Obsidian",
   "nodeGroups": [],
   "nodes": [
@@ -1613,7 +1634,13 @@
               "fullResponse": true
             }
           },
-          "timeout": 30000
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          }
         }
       },
       "id": "3d78373a-1acd-4e26-b7ab-0c18292e9458",
@@ -1800,7 +1827,13 @@
               "fullResponse": true
             }
           },
-          "timeout": 30000
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          }
         }
       },
       "id": "55edb83f-e61f-45ff-b3b6-61e5b0f5aee2",
@@ -1843,7 +1876,13 @@
               "fullResponse": true
             }
           },
-          "timeout": 30000
+          "timeout": 30000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 200
+            }
+          }
         }
       },
       "id": "79e773d5-9dee-404a-a79e-4001543440a0",
@@ -1927,6 +1966,6 @@
   },
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-12-12T13:47:46.169Z",
-  "versionId": "fe1d353c-d808-47c1-b97e-6a6392bdeb0d"
+  "updatedAt": "2026-12-19T10:25:48.133Z",
+  "versionId": "16c91433-287e-4618-9f7f-eada2ae33121"
 }
